@@ -4,21 +4,12 @@ See `DANDAN_RESEARCH.md` for format rules and architecture findings.
 
 ---
 
-## Phase 1 — Deck Validator (easy, ~2 hrs)
+## Phase 1 — Deck Validator ✅
 
-- [ ] Create `Mage.Server.Plugins/Mage.Deck.Constructed/src/mage/deck/Dandan.java`
-  - Extend `Constructed` with name `"Constructed - Dandan"`
-  - Override `validate()` to enforce:
-    - Exactly 80 cards total
-    - Only Dandân, Memory Lapse, Islands, and non-creature instants/sorceries allowed
-    - Max 10 Dandân (only creature permitted)
-    - Max 8 Memory Lapse
-    - Minimum 20 Islands
-  - `getDeckMinSize()` → 80, `getSideboardMinSize()` → 0
-- [ ] Register in `Mage.Server/config/config.xml` under `<deckTypes>`:
-  ```xml
-  <deckType name="Constructed - Dandan" jar="plugins/mage-deck-constructed.jar" className="mage.deck.Dandan"/>
-  ```
+- [x] Create `Mage.Server.Plugins/Mage.Deck.Constructed/src/mage/deck/Dandan.java`
+  - Extends `DeckValidator` directly (not `Constructed` — no set/rarity system needed)
+  - Enforces: exactly 80 cards, no sideboard, allowed card types, copy limits, min 20 Islands
+- [x] Register in `Mage.Server/config/config.xml` under `<deckTypes>` as `"Variant Magic - Dandan"`
 
 ---
 
