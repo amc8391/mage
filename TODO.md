@@ -33,20 +33,24 @@ See `DANDAN_RESEARCH.md` for format rules and architecture findings.
 
 ---
 
-## Phase 3 — Shared Graveyard (hard, ~3–5 days)
+## Phase 3 — Shared Graveyard ✅
 
-This is the most invasive change. The graveyard is per-player and threaded through zone-change events and targeting.
+Chose Option A (proxy): assign the same `Graveyard` instance to both players.
 
-- [ ] Research options for sharing the graveyard:
-  - **Option A (proxy):** Override graveyard accessor on both `Player` objects to return a single shared `Graveyard` instance. Audit all callers for ownership assumptions.
-  - **Option B (new zone):** Add a `SHARED_GRAVEYARD` variant to the `Zone` enum and teach `ZonesHandler`, `GameImpl`, and targeting filters about it. More correct but larger diff.
-- [ ] Whichever approach: update `ZonesHandler.moveToGraveyard()` to route to the shared zone
-- [ ] Update targeting filters that distinguish "your graveyard" vs "opponent's graveyard":
-  - `TargetCardInYourGraveyard`
-  - `TargetCardInOpponentsGraveyard`
-  - `TargetCardInASingleGraveyard`
-  - Any `FilterCard` predicates checking graveyard ownership
-- [ ] Verify `GameState` hash/copy logic handles the shared graveyard without duplication
+- [x] Added `setGraveyard(Graveyard)` to `Player` interface and `PlayerImpl`
+- [x] `DandanDuel.setupSharedZones()` (combined with library setup):
+  - Creates one `Graveyard` instance and calls `p1.setGraveyard()` + `p2.setGraveyard()` with it
+- [x] No changes needed to `ZonesHandler` or targeting filters — since all cards are owned by p1,
+  `putInGraveyard()` and `ZonesHandler` already route everything to p1's (shared) graveyard via
+  the existing ownership-based delegation. Graveyard-targeting spells are not in the Dandan card pool.
+
+**Why Option A is sufficient here:**
+`Graveyard` is a plain `CardsImpl` with no player-id routing. `ZonesHandler` sends cards to
+`game.getPlayer(card.getOwnerId()).getGraveyard()` — since all cards are owned by p1, this always
+lands on the shared instance. No `Zone` enum changes or filter audits required.
+
+**Known limitation:** game-state copies (AI, undo) receive separate `Graveyard` copies rather
+than the shared reference (same issue as Phase 2 library copies).
 
 ---
 

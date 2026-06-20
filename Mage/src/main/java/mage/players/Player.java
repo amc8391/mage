@@ -105,6 +105,8 @@ public interface Player extends MageItem, Copyable<Player> {
 
     void setLibrary(Library library);
 
+    void setGraveyard(Graveyard graveyard);
+
     Cards getSideboard();
 
     Graveyard getGraveyard();

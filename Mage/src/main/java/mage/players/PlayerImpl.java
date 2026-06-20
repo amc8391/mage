@@ -2209,6 +2209,11 @@ public abstract class PlayerImpl implements Player, Serializable {
     }
 
     @Override
+    public void setGraveyard(Graveyard graveyard) {
+        this.graveyard = graveyard;
+    }
+
+    @Override
     public ManaPool getManaPool() {
         return this.manaPool;
     }

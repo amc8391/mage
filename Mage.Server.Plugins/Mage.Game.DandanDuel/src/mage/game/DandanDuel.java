@@ -1,11 +1,9 @@
 package mage.game;
 
 import mage.constants.MultiplayerAttackOption;
-import mage.constants.PhaseStep;
 import mage.constants.RangeOfInfluence;
 import mage.game.match.MatchType;
 import mage.game.mulligan.Mulligan;
-import mage.game.turn.TurnMod;
 import mage.players.Player;
 
 import java.util.ArrayDeque;
@@ -16,14 +14,18 @@ import java.util.UUID;
 /**
  * Dandân (Forgetful Fish) game mode.
  *
- * Both players draw from and discard to the same shared 80-card library.
+ * Both players draw from and discard to the same shared 80-card library and graveyard.
  * The game otherwise follows standard two-player duel rules.
  *
- * Implementation note: the shared library is backed by a single Deque<UUID>
- * instance assigned to both players via DandanSharedLibrary. The emptyDraw
- * flag is tracked per-player so only the player who draws from an empty
- * library loses. AI lookahead and undo are not supported (they share the
- * same deque reference across game-state copies).
+ * Shared library: backed by a single Deque<UUID> in DandanSharedLibrary. emptyDraw is
+ * tracked per-player so only the player who draws from an empty library loses.
+ *
+ * Shared graveyard: both players' getGraveyard() returns the same Graveyard instance.
+ * All cards in the shared library are owned by p1, so ownership-based routing in
+ * putInGraveyard() always resolves to p1's (shared) graveyard.
+ *
+ * Known limitation: AI lookahead and undo are not supported — game-state copies share
+ * the deque reference and graveyard reference rather than deep-copying them.
  */
 public class DandanDuel extends TwoPlayerDuel {
 
@@ -43,35 +45,38 @@ public class DandanDuel extends TwoPlayerDuel {
 
     @Override
     protected void init(UUID choosingPlayerId) {
-        // TwoPlayerDuel.init() → GameImpl.init(): loads cards, shuffles each player's library,
-        // deals opening hands, and adds the first-player skip-draw turn mod.
         super.init(choosingPlayerId);
-        setupSharedLibrary();
+        setupSharedZones();
     }
 
     /**
-     * After normal init, replace both players' individual libraries with two views
-     * into a single shared Deque. Player 1's already-shuffled 80-card library
-     * becomes the authoritative shared deck; player 2's submitted cards are not used
-     * (the deck validator ensures both decks are valid Dandan decks).
+     * After normal init, replace both players' individual libraries and graveyards
+     * with shared instances.
+     *
+     * Library: p1's already-shuffled 80-card library becomes the authoritative shared deck.
+     * Graveyard: a single Graveyard object is assigned to both players. Since all cards
+     * are owned by p1, putInGraveyard() naturally routes everything to p1's graveyard,
+     * which is the shared instance.
      */
-    private void setupSharedLibrary() {
+    private void setupSharedZones() {
         Iterator<Player> it = state.getPlayers().values().iterator();
         if (!it.hasNext()) return;
         Player p1 = it.next();
         if (!it.hasNext()) return;
         Player p2 = it.next();
 
-        // Snapshot p1's shuffled library into the shared deque
+        // Shared library
         Deque<UUID> sharedDeck = new ArrayDeque<>(p1.getLibrary().getCardList());
-
-        // Both players get a view into the same deque.
-        // All cards are owned by p1, so Library's ownership-based putOnTop/putOnBottom
-        // delegation resolves correctly to p1's shared library.
         p1.setLibrary(new DandanSharedLibrary(p1.getId(), sharedDeck));
         p2.setLibrary(new DandanSharedLibrary(p1.getId(), sharedDeck));
 
-        informPlayers("Both players share one " + sharedDeck.size() + "-card Dandan library.");
+        // Shared graveyard — one instance, both players point to it
+        Graveyard sharedGraveyard = new Graveyard();
+        p1.setGraveyard(sharedGraveyard);
+        p2.setGraveyard(sharedGraveyard);
+
+        informPlayers("Both players share one " + sharedDeck.size()
+                + "-card Dandan library and one graveyard.");
     }
 
     @Override
