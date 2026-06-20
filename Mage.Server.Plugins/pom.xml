@@ -35,6 +35,7 @@
         <module>Mage.Game.OathbreakerDuel</module>
         <module>Mage.Game.OathbreakerFreeForAll</module>
         <module>Mage.Game.TwoPlayerDuel</module>
+        <module>Mage.Game.DandanDuel</module>
         <module>Mage.Player.AI</module>
         <module>Mage.Player.AI.MA</module>
         <module>Mage.Player.AIMCTS</module>

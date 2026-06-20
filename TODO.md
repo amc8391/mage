@@ -13,18 +13,23 @@ See `DANDAN_RESEARCH.md` for format rules and architecture findings.
 
 ---
 
-## Phase 2 — Game Type Plugin (medium, ~1–2 days)
+## Phase 2 — Game Type Plugin ✅
 
-- [ ] Create new plugin directory: `Mage.Server.Plugins/Mage.Game.DandanDuel/`
-  - Copy structure from `Mage.Server.Plugins/Mage.Game.TwoPlayerDuel/` as a starting point
-  - Add `pom.xml` referencing parent and core `mage` dependency
-- [ ] Create `mage.game.DandanDuel` extending `GameImpl` (or `TwoPlayerDuel`)
-  - Override `loadCards()` / `init()` to:
-    - Build the shared 80-card library once
-    - Assign the same `Library` object to both players (or proxy calls to a single shared instance)
-  - Override draw-loss condition: when shared library is empty and a player must draw, that player loses
-- [ ] Create `DandanDuelType` and `DandanMatch` (mirror `TwoPlayerDuelType` / `TwoPlayerMatch`)
-- [ ] Register plugin in `Mage.Server/config/config.xml` under `<gameTypes>`
+- [x] Created `Mage.Server.Plugins/Mage.Game.DandanDuel/` plugin
+  - `DandanSharedLibrary` — subclass of `Library` where two instances share a single `Deque<UUID>`
+  - `DandanDuel` — extends `TwoPlayerDuel`, overrides `init()` to call `setupSharedLibrary()`
+    which snapshots p1's shuffled library into a shared deque and assigns views to both players
+  - `DandanDuelType`, `DandanMatch` — standard game-type wiring
+- [x] Added `Mage.Game.DandanDuel` to `Mage.Server.Plugins/pom.xml`
+- [x] Registered as `"Dandan Duel"` in `Mage.Server/config/config.xml`
+- [x] Core changes (minimal): `Library.library` and `Library.emptyDraw` made `protected`;
+  `Library.getPlayerId()` and `PlayerImpl.setLibrary()` added
+
+**Known limitations (Phase 2):**
+- AI lookahead and undo (game-state rollback) are not supported — copied game states share
+  the same `Deque` reference instead of getting an independent deep copy
+- Player 2's submitted deck cards are loaded but only p1's 80 cards form the shared library;
+  both decks must pass the Dandan validator
 
 ---
 

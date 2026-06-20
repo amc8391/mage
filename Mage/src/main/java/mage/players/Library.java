@@ -15,12 +15,16 @@ import java.util.stream.Collectors;
  */
 public class Library implements Serializable {
 
-    private boolean emptyDraw;
-    private final Deque<UUID> library = new ArrayDeque<>();
+    protected boolean emptyDraw;
+    protected Deque<UUID> library = new ArrayDeque<>();
     private final UUID playerId;
 
     public Library(UUID playerId) {
         this.playerId = playerId;
+    }
+
+    public UUID getPlayerId() {
+        return playerId;
     }
 
     protected Library(final Library lib) {

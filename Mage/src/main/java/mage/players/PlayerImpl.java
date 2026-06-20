@@ -2234,6 +2234,11 @@ public abstract class PlayerImpl implements Player, Serializable {
     }
 
     @Override
+    public void setLibrary(Library library) {
+        this.library = library;
+    }
+
+    @Override
     public Cards getSideboard() {
         return sideboard;
     }
