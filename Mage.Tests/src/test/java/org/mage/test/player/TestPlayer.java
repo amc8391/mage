@@ -3243,6 +3243,11 @@ public class TestPlayer implements Player {
     }
 
     @Override
+    public void setGraveyard(Graveyard graveyard) {
+        computerPlayer.setGraveyard(graveyard);
+    }
+
+    @Override
     public ManaPool getManaPool() {
         return computerPlayer.getManaPool();
     }
@@ -3277,6 +3282,11 @@ public class TestPlayer implements Player {
     @Override
     public Library getLibrary() {
         return computerPlayer.getLibrary();
+    }
+
+    @Override
+    public void setLibrary(Library library) {
+        computerPlayer.setLibrary(library);
     }
 
     @Override
